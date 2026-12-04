@@ -41,7 +41,7 @@ Photograph the wall or type the notes; they become the JSON model. Transcripts a
 
 ## Validation walk-through
 
-Take 3 real cases: a simple one, a common exception, a rare one. For each, follow the diagram step by step out loud like a token moving through it: which path does it take at each gateway, where does it wait, how does it end. Every time someone says "actually, in this case we...", the diagram is missing something.
+Take 3 real cases: a simple one, a common exception, a rare one. For each, follow the diagram step by step out loud, as if moving a game piece along it: which path does it take at each gateway, where does it wait, how does it end. Every time someone says "actually, in this case we...", the diagram is missing something.
 
 Signs the diagram is ready:
 
