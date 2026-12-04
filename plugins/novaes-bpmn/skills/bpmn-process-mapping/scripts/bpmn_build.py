@@ -229,6 +229,12 @@ def style_report(m):
         if t in ("intermediateCatchEvent",) and not n.get("marker"):
             out.append(("warning", f"Intermediate event '{nid}' has no marker (timer, message...)."))
 
+    ends_ = [n for n in flow_nodes if n["type"] == "endEvent"]
+    informs = any(n["type"] == "sendTask" or (n["type"] in ("endEvent", "intermediateThrowEvent") and n.get("marker") == "message")
+                  for n in flow_nodes) or bool(m["messages"])
+    if len(ends_) >= 2 and not informs:
+        out.append(("tip", "No step tells anyone how the process ended. Check whether the requester or customer is informed of each outcome (a send task or a message end event)."))
+
     seen_pairs = set()
     for f in m["flows"]:
         k = (f["from"], f["to"])
@@ -507,6 +513,10 @@ def layout(m):
             ly, lh = lane_geo[d["lane"]]
             cx, cy = content_x0 + i * 60, ly + lh - h / 2 - 40
         pos[d["id"]] = (cx, cy, w, h)
+
+    # trim the pool to the right-most element (labels included)
+    right = max(cx + max(w / 2, 60) for (cx, cy, w, h) in pos.values())
+    pool_w = right - pool_x + 50
 
     ann_geo = {}
     for i, an in enumerate(m["annotations"]):
@@ -842,7 +852,7 @@ def bpmn_xml(m, geo):
       'xmlns:di="http://www.omg.org/spec/DD/20100524/DI" '
       'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
       'id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" '
-      'exporter="novaes-bpmn" exporterVersion="1.0.0">')
+      'exporter="novaes-bpmn" exporterVersion="1.0.1">')
     # messages need message refs? Not required. Collaboration:
     a(f'  <bpmn:collaboration id="{collab}">')
     a(f'    <bpmn:participant id="{part_main}" name="{esc(m["pool"])}" processRef="{pid}" />')
@@ -1092,7 +1102,9 @@ def draw(m, geo):
             sw = 3.2 if t == "callActivity" else 1.6
             d.add(f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="10" fill="#fff" stroke="{INK}" stroke-width="{sw}"/>')
             icon = t not in ("task", "subProcess", "callActivity")
-            d.text(cx, cy + (6 if icon else 0) - (5 if t in ("subProcess", "callActivity") else 0), wrap(n["name"], 19), 12.5)
+            lab = wrap(n["name"], 19)
+            dy = (10 if "\n" in lab else 6) if icon else 0
+            d.text(cx, cy + dy - (5 if t in ("subProcess", "callActivity") else 0), lab, 12.5)
             ix, iy = x + 14, y + 13
             if t == "userTask":
                 d.add(f'<circle cx="{ix}" cy="{iy - 3}" r="4" fill="none" stroke="{INK}" stroke-width="1.2"/><path d="M{ix - 7},{iy + 9} q7,-11 14,0" fill="none" stroke="{INK}" stroke-width="1.2"/>')

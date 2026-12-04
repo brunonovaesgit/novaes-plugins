@@ -78,8 +78,10 @@ Show the diagram and walk two or three real cases through it in a few lines each
 ### 6. Deliver
 
 ```bash
-python3 ${CLAUDE_SKILL_DIR}/scripts/process_report.py model.json -o <name>-report.md --lang <en|pt|es>
+python3 ${CLAUDE_SKILL_DIR}/scripts/process_report.py model.json -o <name>-report.md --lang <en|pt|es> --image <name>.png
 ```
+
+`--image` embeds the diagram at the top of the document (use the PNG file name, kept next to the report).
 
 Hand over the `.bpmn`, the PNG/SVG and the report. The script messages in the report's diagram-quality section are in English; when the report is in another language, translate that section (it should be empty if you fixed everything in step 4). In one or two lines, tell the user how to open and edit the `.bpmn`: drag it into https://demo.bpmn.io (free, in the browser) or open it in Camunda Modeler or another BPMN 2.0 tool. Mention the assumptions you made, if any.
 

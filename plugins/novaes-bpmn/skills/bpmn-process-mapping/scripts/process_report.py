@@ -36,10 +36,10 @@ T = {
         m_decisions="Decision points", m_handoffs="Hand-offs between roles", m_loops="Rework loops",
         m_waits="Waiting points", m_ends="End states", m_paths="Distinct paths start to end",
         m_longest="Longest path (activities)", handoffs="Hand-offs", loops="Rework loops", waits="Waiting points",
-        auto="Automation candidates", decisions="Manual decisions", style="Diagram quality",
+        auto="Manual work to review for automation", decisions="Manual decisions", style="Diagram quality",
         time="Time per case", t_step="Step", t_work="Work", t_wait="Wait", t_share="Share of cases",
         t_expected="Expected time per case", t_note="Expected time = sum of (work + wait) x share of cases that pass through each step. It is an estimate; check it against real data.",
-        none="None found.", from_="from", to="to", via="via", why="Why",
+        none="None found.", no_issues="No issues found.", from_="from", to="to", via="via", why="Why",
         k_human="Person", k_system="System", k_send="Notification", k_receive="Wait for message",
         k_manual="Manual (no system)", k_rule="Business rule", k_script="Script", k_sub="Sub-process",
         k_call="Reusable process", k_task="Task", k_xor="Decision (one path)", k_and="Parallel split/join",
@@ -60,10 +60,10 @@ T = {
         m_decisions="Pontos de decisão", m_handoffs="Passagens de bastão entre papéis", m_loops="Laços de retrabalho",
         m_waits="Pontos de espera", m_ends="Estados finais", m_paths="Caminhos distintos do início ao fim",
         m_longest="Caminho mais longo (atividades)", handoffs="Passagens de bastão", loops="Laços de retrabalho",
-        waits="Pontos de espera", auto="Candidatos a automação", decisions="Decisões manuais", style="Qualidade do diagrama",
+        waits="Pontos de espera", auto="Trabalho manual para avaliar automação", decisions="Decisões manuais", style="Qualidade do diagrama",
         time="Tempo por caso", t_step="Etapa", t_work="Trabalho", t_wait="Espera", t_share="% dos casos",
         t_expected="Tempo esperado por caso", t_note="Tempo esperado = soma de (trabalho + espera) x % dos casos que passam por cada etapa. É uma estimativa; confira com dados reais.",
-        none="Nenhum encontrado.", from_="de", to="para", via="em", why="Por quê",
+        none="Nenhum encontrado.", no_issues="Nenhum problema encontrado.", from_="de", to="para", via="em", why="Por quê",
         k_human="Pessoa", k_system="Sistema", k_send="Notificação", k_receive="Espera mensagem",
         k_manual="Manual (fora de sistema)", k_rule="Regra de negócio", k_script="Script", k_sub="Subprocesso",
         k_call="Processo reutilizável", k_task="Tarefa", k_xor="Decisão (um caminho)", k_and="Paralelo (divide/junta)",
@@ -84,10 +84,10 @@ T = {
         m_decisions="Puntos de decisión", m_handoffs="Traspasos entre roles", m_loops="Ciclos de retrabajo",
         m_waits="Puntos de espera", m_ends="Estados finales", m_paths="Caminos distintos de inicio a fin",
         m_longest="Camino más largo (actividades)", handoffs="Traspasos", loops="Ciclos de retrabajo",
-        waits="Puntos de espera", auto="Candidatos a automatización", decisions="Decisiones manuales", style="Calidad del diagrama",
+        waits="Puntos de espera", auto="Trabajo manual para evaluar automatización", decisions="Decisiones manuales", style="Calidad del diagrama",
         time="Tiempo por caso", t_step="Paso", t_work="Trabajo", t_wait="Espera", t_share="% de casos",
         t_expected="Tiempo esperado por caso", t_note="Tiempo esperado = suma de (trabajo + espera) x % de casos que pasan por cada paso. Es una estimación; contrástela con datos reales.",
-        none="Ninguno.", from_="de", to="a", via="en", why="Por qué",
+        none="Ninguno.", no_issues="No se encontraron problemas.", from_="de", to="a", via="en", why="Por qué",
         k_human="Persona", k_system="Sistema", k_send="Notificación", k_receive="Espera mensaje",
         k_manual="Manual (fuera de sistema)", k_rule="Regla de negocio", k_script="Script", k_sub="Subproceso",
         k_call="Proceso reutilizable", k_task="Tarea", k_xor="Decisión (un camino)", k_and="Paralelo (divide/une)",
@@ -173,8 +173,17 @@ def analyse(m):
         elif n["type"] == "boundaryEvent" and n.get("marker") == "timer":
             waits.append((n, "boundary"))
 
+    start_lanes = {n["lane"] for n in flow_nodes if n["type"] == "startEvent"}
+    first_steps = set()
+    for n in flow_nodes:
+        if n["type"] == "startEvent":
+            for f in succ[n["id"]]:
+                first_steps.add(f["to"])
     auto = []
     for n in flow_nodes:
+        if n["id"] in first_steps and n["lane"] in start_lanes and len(m["lanes"]) > 1:
+            continue   # the requester's own request is not work to automate
+
         if n["type"] == "userTask":
             auto.append((n, "why_human"))
         elif n["type"] == "manualTask":
@@ -264,7 +273,7 @@ def fmt_h(x, t):
     return f"{round(x, 1):g} {t['hours']}"
 
 
-def report(m, lang="en"):
+def report(m, lang="en", image=None):
     t = T.get(lang, T["en"])
     a = analyse(m)
     sheet = m.get("sheet", {})
@@ -273,6 +282,9 @@ def report(m, lang="en"):
     w = L.append
     w(f"# {t['doc']}: {m['process'].get('name', '')}")
     w("")
+    if image:
+        w(f"![{m['process'].get('name', '')}]({image})")
+        w("")
     w(f"## {t['sheet']}")
     w("")
     w(f"| {t['field']} | {t['value']} |")
@@ -423,7 +435,7 @@ def report(m, lang="en"):
         for lvl, msg in rep:
             w(f"- [{lvl.upper()}] {msg}")
     else:
-        w(t["none"])
+        w(t["no_issues"])
     w("")
     return "\n".join(L), a
 
@@ -434,6 +446,7 @@ def main():
     ap.add_argument("-o", "--out", default=None)
     ap.add_argument("--lang", default="en", choices=sorted(T))
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--image", default=None, help="diagram image to embed at the top (path relative to the report, e.g. process.png)")
     args = ap.parse_args()
     m = load(args.model)
     errs = structural_errors(m)
@@ -442,7 +455,7 @@ def main():
         for e in errs:
             print(f"  - {e}")
         sys.exit(2)
-    text, a = report(m, args.lang)
+    text, a = report(m, args.lang, args.image)
     if args.json:
         print(json.dumps(a["metrics"], indent=2))
         return
