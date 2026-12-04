@@ -852,7 +852,7 @@ def bpmn_xml(m, geo):
       'xmlns:di="http://www.omg.org/spec/DD/20100524/DI" '
       'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
       'id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" '
-      'exporter="novaes-bpmn" exporterVersion="1.0.1">')
+      'exporter="novaes-bpmn" exporterVersion="1.0.2">')
     # messages need message refs? Not required. Collaboration:
     a(f'  <bpmn:collaboration id="{collab}">')
     a(f'    <bpmn:participant id="{part_main}" name="{esc(m["pool"])}" processRef="{pid}" />')
@@ -1018,10 +1018,21 @@ class SVG:
                 + "".join(self.el) + "</svg>")
 
 
+NBSP = "\u00a0"
+
+
+def keep_together(s):
+    """Never break a line between a currency and its amount, or an amount and its unit."""
+    s = re.sub(r"(R\$|US\$|\$|€|£)\s+(?=\d)", lambda mt: mt.group(1) + NBSP, s)
+    s = re.sub(r"(\d)\s+(?=(mil|milhão|milhões|bilhão|k|mi|h|min|dias?|days?|horas?|hours?|semanas?|weeks?|meses|months?|anos?|years?|%)\b)",
+               lambda mt: mt.group(1) + NBSP, s, flags=re.I)
+    return s
+
+
 def wrap(s, width):
     if "\n" in s:
         return s
-    return "\n".join(textwrap.wrap(s, width=width, break_long_words=False)) or s
+    return "\n".join(textwrap.wrap(keep_together(s), width=width, break_long_words=False)) or s
 
 
 def draw(m, geo):
@@ -1140,7 +1151,7 @@ def draw(m, geo):
                 def port_used(py):
                     return any((abs(p[0][0] - cx) < 1 and abs(p[0][1] - py) < 1) or (abs(p[-1][0] - cx) < 1 and abs(p[-1][1] - py) < 1)
                                for p in geo["edges"].values())
-                lab = wrap(n["name"], 20)
+                lab = wrap(n["name"], 24)
                 nl = lab.count("\n") + 1
                 if not port_used(cy - a_):
                     d.text(cx, cy - a_ - 10 - nl * 8, lab, 12.5, 500)

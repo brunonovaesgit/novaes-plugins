@@ -23,7 +23,7 @@ import sys
 from collections import defaultdict, deque
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from bpmn_build import load, structural_errors, style_report, TASKS, GATEWAYS, EVENTS, DATA  # noqa: E402
+from bpmn_build import load, structural_errors, style_report, layout, TASKS, GATEWAYS, EVENTS, DATA  # noqa: E402
 
 T = {
     "en": dict(
@@ -331,6 +331,14 @@ def report(m, lang="en", image=None):
         for b in bmap[u]:
             q.append(b)
     order += [n["id"] for n in m["nodes"] if n["id"] not in seen and n["type"] not in DATA]
+    # follow the order of the diagram: left to right, then top to bottom
+    try:
+        geo = layout(m)
+        lane_order = {l["id"]: i for i, l in enumerate(m["lanes"])}
+        bfs_pos = {u: i for i, u in enumerate(order)}
+        order = sorted(order, key=lambda u: (geo["rank"].get(u, 0), lane_order.get(nodes[u]["lane"], 0), bfs_pos[u]))
+    except Exception:
+        pass
     num = {}
     i = 0
     for u in order:
