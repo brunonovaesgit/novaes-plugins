@@ -10,6 +10,11 @@
       "name": "novaes-bpmn",
       "source": "./plugins/novaes-bpmn",
       "description": "Map a business process from a conversation or documents and get a standard BPMN 2.0 file, a clean diagram, a process document and an improvement analysis."
+    },
+    {
+      "name": "novaes-bpmn-studio",
+      "source": "./plugins/novaes-bpmn-studio",
+      "description": "Studio edition of novaes-bpmn with a built-in layout and analysis engine (Python, standard library only), for large processes and consistent analysis figures."
     }
   ]
 }

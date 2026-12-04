@@ -3,25 +3,15 @@
 Map a business process with Claude and get files you can use at work the same day:
 
 - a **BPMN 2.0 file** (`.bpmn`) with layout, which opens in [demo.bpmn.io](https://demo.bpmn.io), Camunda Modeler and other BPMN 2.0 tools;
-- a **clean diagram** (PNG and SVG, black and white, print friendly);
+- a **clean diagram** (SVG, black and white, print friendly);
 - a **process document**: process sheet, every step with who does it, and an analysis of hand-offs, waits, rework loops, manual decisions and automation candidates, with expected time per case when you give step times;
 - for redesigns, an **AS-IS x TO-BE comparison** with a starting improvement backlog.
 
-![Example: account opening, AS-IS](images/example-as-is.png)
-
-## Install
-
-In Claude Code:
-
-```
-/plugin install novaes-bpmn --marketplace brunonovaesgit/novaes-plugins
-```
-
-In Claude (web and desktop): Customize > Plugins > Add > Add marketplace, enter `brunonovaesgit/novaes-plugins`, then install **novaes-bpmn**.
+![Example: expense reimbursement](images/example-as-is.png)
 
 ## Use it
 
-Describe a process, paste a procedure, or attach meeting notes, a transcript or a document, and ask Claude to map it. Claude asks only for what is missing (trigger, outcomes, roles, boundaries), drafts the diagram, checks it against BPMN style rules, walks real cases through it with you and delivers the files.
+Describe a process, paste a procedure, or attach meeting notes, a transcript or a document, and ask Claude to map it. Claude asks only for what is missing (trigger, outcomes, roles, boundaries), models the process, lays it out with fixed rules, checks it against BPMN style rules, walks real cases through it with you and delivers the files.
 
 You can also:
 
@@ -30,17 +20,19 @@ You can also:
 
 Commands (Cowork and Claude Code): `/novaes-bpmn:map-process`, `/novaes-bpmn:review-diagram`, `/novaes-bpmn:redesign-process`. In chat, just ask.
 
-Claude talks and writes the documents in your language. Reports are available in English, Portuguese and Spanish.
+Claude talks and writes the documents in your language.
 
-![Example: account opening, TO-BE](images/example-to-be.png)
+![Example: vacation approval](images/example-small.png)
 
 ## How it works
 
-The skill guides Claude through a process analyst's method (scope, happy path, exceptions, validation, analysis, redesign). Four Python scripts do the deterministic work: build the BPMN XML and its layout, draw the diagram, import existing files, and write the reports and comparisons. They use only the Python standard library.
+The plugin is a skill: a process analyst's method (scope, happy path, exceptions, validation, analysis, redesign), exact layout rules, a BPMN 2.0 template with a complete valid example, drawing rules for the diagram and templates for the documents. Claude follows them to write every file.
+
+A Studio edition with a built-in layout and analysis engine, for large processes, is available from the author's marketplace at [github.com/brunonovaesgit/novaes-plugins](https://github.com/brunonovaesgit/novaes-plugins).
 
 ## Data
 
-Everything runs in Claude's own environment. The scripts make no network calls and send nothing anywhere: no telemetry, no external services, no connectors. Your process descriptions and files stay in your conversation.
+The plugin only adds instructions for Claude. It makes no network calls, uses no connectors and sends nothing anywhere. Your process descriptions and files stay in your conversation.
 
 ## License
 

@@ -1,0 +1,22 @@
+{
+  "name": "novaes-bpmn-studio",
+  "displayName": "BPMN Process Mapper Studio by Novaes",
+  "version": "1.0.6",
+  "description": "Full edition with a built-in layout and analysis engine. Map a business process from a conversation, notes or documents and get a standard BPMN 2.0 file (opens in bpmn.io, Camunda and other tools), a clean black-and-white diagram, a process document and an analysis of hand-offs, waits, rework and automation candidates. Also reviews existing .bpmn files and compares AS-IS with TO-BE to build an improvement backlog.",
+  "author": {
+    "name": "Bruno Novaes",
+    "url": "https://github.com/brunonovaesgit"
+  },
+  "homepage": "https://github.com/brunonovaesgit/novaes-plugins/tree/main/plugins/novaes-bpmn-studio",
+  "repository": "https://github.com/brunonovaesgit/novaes-plugins",
+  "license": "MIT",
+  "keywords": [
+    "bpmn",
+    "process mapping",
+    "business process",
+    "as-is",
+    "to-be",
+    "process improvement",
+    "bpm"
+  ]
+}
