@@ -1,0 +1,15 @@
+{
+  "name": "novaes",
+  "description": "Claude plugins by Bruno Novaes: management methods (process, delivery, portfolio) packaged as AI tools teams can use.",
+  "owner": {
+    "name": "Bruno Novaes",
+    "url": "https://github.com/brunonovaesgit"
+  },
+  "plugins": [
+    {
+      "name": "novaes-bpmn",
+      "source": "./plugins/novaes-bpmn",
+      "description": "Map a business process from a conversation or documents and get a standard BPMN 2.0 file, a clean diagram, a process document and an improvement analysis."
+    }
+  ]
+}

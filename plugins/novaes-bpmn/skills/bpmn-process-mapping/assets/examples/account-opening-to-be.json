@@ -1,0 +1,292 @@
+{
+  "process": {
+    "id": "AccountOpening",
+    "name": "Open a digital account (TO-BE)"
+  },
+  "pool": "Example Bank",
+  "sheet": {
+    "purpose": "Open accounts for new customers safely and quickly",
+    "customer": "Person applying for an account",
+    "owner": "Head of Onboarding",
+    "in_scope": "From the application to the account being opened or rejected",
+    "out_scope": "Card issuing; first deposit",
+    "kpis": [
+      "Time from application to decision",
+      "Share of applications reviewed manually",
+      "Fraud rate in the first 90 days"
+    ],
+    "version": "2.0 (illustrative example)"
+  },
+  "lanes": [
+    {
+      "id": "system",
+      "name": "Onboarding system"
+    },
+    {
+      "id": "fraud",
+      "name": "Fraud analyst"
+    }
+  ],
+  "external": [
+    {
+      "id": "customer",
+      "name": "Customer"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "start",
+      "type": "startEvent",
+      "marker": "message",
+      "name": "Application received",
+      "lane": "system"
+    },
+    {
+      "id": "split",
+      "type": "parallelGateway",
+      "lane": "system"
+    },
+    {
+      "id": "validate",
+      "type": "serviceTask",
+      "name": "Validate document and selfie",
+      "lane": "system",
+      "metrics": {
+        "work_hours": 0.05,
+        "wait_hours": 0,
+        "share": 100
+      }
+    },
+    {
+      "id": "lists",
+      "type": "serviceTask",
+      "name": "Check restrictive lists",
+      "lane": "system",
+      "metrics": {
+        "work_hours": 0.02,
+        "wait_hours": 0,
+        "share": 100
+      }
+    },
+    {
+      "id": "join",
+      "type": "parallelGateway",
+      "lane": "system"
+    },
+    {
+      "id": "score",
+      "type": "businessRuleTask",
+      "name": "Score application risk",
+      "lane": "system",
+      "metrics": {
+        "work_hours": 0.01,
+        "wait_hours": 0,
+        "share": 100
+      }
+    },
+    {
+      "id": "gwRisk",
+      "type": "exclusiveGateway",
+      "name": "Risk level?",
+      "lane": "system"
+    },
+    {
+      "id": "review",
+      "type": "userTask",
+      "name": "Review application manually",
+      "lane": "fraud",
+      "metrics": {
+        "work_hours": 0.4,
+        "wait_hours": 4,
+        "share": 12
+      }
+    },
+    {
+      "id": "late",
+      "type": "boundaryEvent",
+      "marker": "timer",
+      "interrupting": false,
+      "attachedTo": "review",
+      "name": "4 h",
+      "timer": "PT4H",
+      "lane": "fraud"
+    },
+    {
+      "id": "warn",
+      "type": "sendTask",
+      "name": "Send delay notice",
+      "lane": "system",
+      "metrics": {
+        "work_hours": 0,
+        "wait_hours": 0,
+        "share": 3
+      }
+    },
+    {
+      "id": "warned",
+      "type": "endEvent",
+      "name": "Customer informed",
+      "lane": "system"
+    },
+    {
+      "id": "gwDecision",
+      "type": "exclusiveGateway",
+      "name": "Analyst decision?",
+      "lane": "fraud"
+    },
+    {
+      "id": "gwMerge",
+      "type": "exclusiveGateway",
+      "lane": "system"
+    },
+    {
+      "id": "open",
+      "type": "serviceTask",
+      "name": "Open account",
+      "lane": "system",
+      "metrics": {
+        "work_hours": 0.05,
+        "wait_hours": 0,
+        "share": 92
+      }
+    },
+    {
+      "id": "opened",
+      "type": "endEvent",
+      "marker": "message",
+      "name": "Account opened",
+      "lane": "system"
+    },
+    {
+      "id": "gwRejectMerge",
+      "type": "exclusiveGateway",
+      "lane": "system",
+      "column": 8
+    },
+    {
+      "id": "reject",
+      "type": "sendTask",
+      "name": "Notify rejection",
+      "lane": "system",
+      "metrics": {
+        "work_hours": 0.01,
+        "wait_hours": 0,
+        "share": 8
+      },
+      "column": 9
+    },
+    {
+      "id": "rejected",
+      "type": "endEvent",
+      "marker": "message",
+      "name": "Application rejected",
+      "lane": "system",
+      "column": 10
+    }
+  ],
+  "flows": [
+    {
+      "from": "start",
+      "to": "split"
+    },
+    {
+      "from": "split",
+      "to": "validate"
+    },
+    {
+      "from": "split",
+      "to": "lists"
+    },
+    {
+      "from": "validate",
+      "to": "join"
+    },
+    {
+      "from": "lists",
+      "to": "join"
+    },
+    {
+      "from": "join",
+      "to": "score"
+    },
+    {
+      "from": "score",
+      "to": "gwRisk"
+    },
+    {
+      "from": "gwRisk",
+      "to": "gwMerge",
+      "name": "Low"
+    },
+    {
+      "from": "gwRisk",
+      "to": "review",
+      "name": "Medium"
+    },
+    {
+      "from": "gwRisk",
+      "to": "gwRejectMerge",
+      "name": "High"
+    },
+    {
+      "from": "review",
+      "to": "gwDecision"
+    },
+    {
+      "from": "late",
+      "to": "warn"
+    },
+    {
+      "from": "warn",
+      "to": "warned"
+    },
+    {
+      "from": "gwDecision",
+      "to": "gwMerge",
+      "name": "Approve"
+    },
+    {
+      "from": "gwDecision",
+      "to": "gwRejectMerge",
+      "name": "Reject"
+    },
+    {
+      "from": "gwMerge",
+      "to": "open"
+    },
+    {
+      "from": "open",
+      "to": "opened"
+    },
+    {
+      "from": "reject",
+      "to": "rejected"
+    },
+    {
+      "from": "gwRejectMerge",
+      "to": "reject"
+    }
+  ],
+  "messages": [
+    {
+      "from": "customer",
+      "to": "start",
+      "name": "Data and documents"
+    },
+    {
+      "from": "opened",
+      "to": "customer",
+      "name": "Welcome"
+    },
+    {
+      "from": "rejected",
+      "to": "customer",
+      "name": "Rejection notice"
+    },
+    {
+      "from": "warn",
+      "to": "customer",
+      "name": "Delay notice"
+    }
+  ]
+}
