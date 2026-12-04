@@ -1,7 +1,7 @@
 {
   "name": "novaes-bpmn",
   "displayName": "BPMN Process Mapper by Novaes",
-  "version": "2.0.0",
+  "version": "2.0.1",
   "description": "Map a business process from a conversation, notes or documents and get a standard BPMN 2.0 file (opens in bpmn.io, Camunda and other tools), a clean black-and-white diagram, a process document and an analysis of hand-offs, waits, rework and automation candidates. Also reviews existing .bpmn files and compares AS-IS with TO-BE to build an improvement backlog.",
   "author": {
     "name": "Bruno Novaes",
@@ -18,5 +18,7 @@
     "to-be",
     "process improvement",
     "bpm"
-  ]
+  ],
+  "supportUrl": "https://github.com/brunonovaesgit/novaes-plugins/issues",
+  "privacyPolicyUrl": "https://github.com/brunonovaesgit/novaes-plugins/tree/main/plugins/novaes-bpmn#data"
 }

@@ -7,7 +7,7 @@ Map a business process with Claude and get files you can use at work the same da
 - a **process document**: process sheet, every step with who does it, and an analysis of hand-offs, waits, rework loops, manual decisions and automation candidates, with expected time per case when you give step times;
 - for redesigns, an **AS-IS x TO-BE comparison** with a starting improvement backlog.
 
-![Example: expense reimbursement](images/example-as-is.png)
+Example diagrams made with this plugin: [expense reimbursement](https://github.com/brunonovaesgit/novaes-plugins/blob/main/docs/images/novaes-bpmn-reimbursement.png) and [vacation approval](https://github.com/brunonovaesgit/novaes-plugins/blob/main/docs/images/novaes-bpmn-vacation.png).
 
 ## Use it
 
@@ -21,8 +21,6 @@ You can also:
 Commands (Cowork and Claude Code): `/novaes-bpmn:map-process`, `/novaes-bpmn:review-diagram`, `/novaes-bpmn:redesign-process`. In chat, just ask.
 
 Claude talks and writes the documents in your language.
-
-![Example: vacation approval](images/example-small.png)
 
 ## How it works
 
