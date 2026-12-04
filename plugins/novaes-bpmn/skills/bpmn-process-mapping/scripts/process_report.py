@@ -38,7 +38,7 @@ T = {
         m_longest="Longest path (activities)", handoffs="Hand-offs", loops="Rework loops", waits="Waiting points",
         auto="Manual work to review for automation", decisions="Manual decisions", style="Diagram quality",
         time="Time per case", t_step="Step", t_work="Work", t_wait="Wait", t_share="Share of cases",
-        t_expected="Expected time per case", t_note="Expected time = sum of (work + wait) x share of cases that pass through each step. It is an estimate; check it against real data.",
+        t_expected="Expected time per case", t_note="Expected time = sum of (work + wait) x share of cases that pass through each step. It is an estimate; check it against real data.", t_par="Steps on parallel paths are added up, so the real elapsed time tends to be lower.",
         none="None found.", no_issues="No issues found.", from_="from", to="to", via="via", why="Why",
         k_human="Person", k_system="System", k_send="Notification", k_receive="Wait for message",
         k_manual="Manual (no system)", k_rule="Business rule", k_script="Script", k_sub="Sub-process",
@@ -62,7 +62,7 @@ T = {
         m_longest="Caminho mais longo (atividades)", handoffs="Passagens de bastão", loops="Laços de retrabalho",
         waits="Pontos de espera", auto="Trabalho manual para avaliar automação", decisions="Decisões manuais", style="Qualidade do diagrama",
         time="Tempo por caso", t_step="Etapa", t_work="Trabalho", t_wait="Espera", t_share="% dos casos",
-        t_expected="Tempo esperado por caso", t_note="Tempo esperado = soma de (trabalho + espera) x % dos casos que passam por cada etapa. É uma estimativa; confira com dados reais.",
+        t_expected="Tempo esperado por caso", t_note="Tempo esperado = soma de (trabalho + espera) x % dos casos que passam por cada etapa. É uma estimativa; confira com dados reais.", t_par="Etapas em caminhos paralelos são somadas, então o tempo corrido real tende a ser menor.",
         none="Nenhum encontrado.", no_issues="Nenhum problema encontrado.", from_="de", to="para", via="em", why="Por quê",
         k_human="Pessoa", k_system="Sistema", k_send="Notificação", k_receive="Espera mensagem",
         k_manual="Manual (fora de sistema)", k_rule="Regra de negócio", k_script="Script", k_sub="Subprocesso",
@@ -86,7 +86,7 @@ T = {
         m_longest="Camino más largo (actividades)", handoffs="Traspasos", loops="Ciclos de retrabajo",
         waits="Puntos de espera", auto="Trabajo manual para evaluar automatización", decisions="Decisiones manuales", style="Calidad del diagrama",
         time="Tiempo por caso", t_step="Paso", t_work="Trabajo", t_wait="Espera", t_share="% de casos",
-        t_expected="Tiempo esperado por caso", t_note="Tiempo esperado = suma de (trabajo + espera) x % de casos que pasan por cada paso. Es una estimación; contrástela con datos reales.",
+        t_expected="Tiempo esperado por caso", t_note="Tiempo esperado = suma de (trabajo + espera) x % de casos que pasan por cada paso. Es una estimación; contrástela con datos reales.", t_par="Los pasos en caminos paralelos se suman, así que el tiempo real transcurrido tiende a ser menor.",
         none="Ninguno.", no_issues="No se encontraron problemas.", from_="de", to="a", via="en", why="Por qué",
         k_human="Persona", k_system="Sistema", k_send="Notificación", k_receive="Espera mensaje",
         k_manual="Manual (fuera de sistema)", k_rule="Regla de negocio", k_script="Script", k_sub="Subproceso",
@@ -433,6 +433,9 @@ def report(m, lang="en", image=None):
         w(f"**{t['t_expected']}: {fmt_h(a['expected'], t)}**")
         w("")
         w(f"_{t['t_note']}_")
+        if any(n["type"] == "parallelGateway" for n in m["nodes"]):
+            w("")
+            w(f"_{t['t_par']}_")
     else:
         w(f"_{t['no_metrics']}_")
     w("")

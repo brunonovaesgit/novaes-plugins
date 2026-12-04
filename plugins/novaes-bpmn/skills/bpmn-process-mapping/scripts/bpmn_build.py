@@ -220,7 +220,7 @@ def style_report(m):
                 if any(p["type"] in GATEWAYS for p in prev):
                     out.append(("tip", f"Gateway {label} follows another gateway. A gateway does not decide anything: make sure a task before it produces the decision."))
             if n_out > 1 and n_in > 1:
-                out.append(("tip", f"Gateway {label} both merges and splits. Separate them into two gateways for readability."))
+                out.append(("warning", f"Gateway {label} both merges and splits. Split it in two: a merge gateway, then the splitting one (several tools reject a gateway that does both)."))
             if n_out > 1 and t == "parallelGateway":
                 if any(f["name"].strip() for f in outgoing[nid]):
                     out.append(("warning", f"Parallel gateway {label} has labelled paths. Parallel paths have no conditions: all of them run."))
@@ -852,7 +852,7 @@ def bpmn_xml(m, geo):
       'xmlns:di="http://www.omg.org/spec/DD/20100524/DI" '
       'xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" '
       'id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn" '
-      'exporter="novaes-bpmn" exporterVersion="1.0.2">')
+      'exporter="novaes-bpmn" exporterVersion="1.0.3">')
     # messages need message refs? Not required. Collaboration:
     a(f'  <bpmn:collaboration id="{collab}">')
     a(f'    <bpmn:participant id="{part_main}" name="{esc(m["pool"])}" processRef="{pid}" />')
@@ -892,6 +892,9 @@ def bpmn_xml(m, geo):
             continue
         tag = t
         a(f'    <bpmn:{tag} {attrs}>')
+        if t == "subProcess":
+            doc = n.get("documentation") or "Collapsed sub-process: detail it in its own diagram."
+            a(f'      <bpmn:documentation>{esc(doc)}</bpmn:documentation>')
         for fi in incoming[n["id"]]:
             a(f'      <bpmn:incoming>{fi}</bpmn:incoming>')
         for fo in outgoing[n["id"]]:
@@ -916,6 +919,10 @@ def bpmn_xml(m, geo):
                 a(f'      <bpmn:{defn} id="{nid}_def"><bpmn:condition xsi:type="bpmn:tFormalExpression" /></bpmn:{defn}>')
             else:
                 a(f'      <bpmn:{defn} id="{nid}_def" />')
+        if t == "subProcess":
+            a(f'      <bpmn:startEvent id="{nid}_start" name="Start"><bpmn:outgoing>{nid}_flow</bpmn:outgoing></bpmn:startEvent>')
+            a(f'      <bpmn:endEvent id="{nid}_end" name="End"><bpmn:incoming>{nid}_flow</bpmn:incoming></bpmn:endEvent>')
+            a(f'      <bpmn:sequenceFlow id="{nid}_flow" sourceRef="{nid}_start" targetRef="{nid}_end" />')
         a(f'    </bpmn:{tag}>')
     for f in m["flows"]:
         a(f'    <bpmn:sequenceFlow id="{xml_id(f["id"])}" name="{esc(f["name"])}" sourceRef="{xml_id(f["from"])}" targetRef="{xml_id(f["to"])}" />')
@@ -946,7 +953,7 @@ def bpmn_xml(m, geo):
         if n["id"] not in pos:
             continue
         cx, cy, w, h = pos[n["id"]]
-        extra = ' isMarkerVisible="true"' if n["type"] == "exclusiveGateway" else ""
+        extra = ' isMarkerVisible="true"' if n["type"] == "exclusiveGateway" else (' isExpanded="false"' if n["type"] == "subProcess" else "")
         label = ""
         if n["type"] in EVENTS | GATEWAYS and n["name"]:
             lx, ly2 = (cx - 55, cy + h / 2 + 6) if not (n["type"] in GATEWAYS) else (cx - 55, cy - h / 2 - 40)
@@ -978,6 +985,18 @@ def bpmn_xml(m, geo):
             a(f'      <bpmndi:BPMNEdge id="{xml_id(k)}_di" bpmnElement="{xml_id(k)}">{wps(geo["assoc_edges"][k])}</bpmndi:BPMNEdge>')
     a('    </bpmndi:BPMNPlane>')
     a('  </bpmndi:BPMNDiagram>')
+    # one drill-down page per collapsed sub-process (how bpmn.io and Camunda show them)
+    for n in m["nodes"]:
+        if n["type"] != "subProcess":
+            continue
+        nid = xml_id(n["id"])
+        a(f'  <bpmndi:BPMNDiagram id="{nid}_diagram">')
+        a(f'    <bpmndi:BPMNPlane id="{nid}_plane" bpmnElement="{nid}">')
+        a(f'      <bpmndi:BPMNShape id="{nid}_start_di" bpmnElement="{nid}_start">{bounds(180, 160, 36, 36)}</bpmndi:BPMNShape>')
+        a(f'      <bpmndi:BPMNShape id="{nid}_end_di" bpmnElement="{nid}_end">{bounds(400, 160, 36, 36)}</bpmndi:BPMNShape>')
+        a(f'      <bpmndi:BPMNEdge id="{nid}_flow_di" bpmnElement="{nid}_flow"><di:waypoint x="216" y="178" /><di:waypoint x="400" y="178" /></bpmndi:BPMNEdge>')
+        a('    </bpmndi:BPMNPlane>')
+        a('  </bpmndi:BPMNDiagram>')
     a('</bpmn:definitions>')
     return "\n".join(x for x in L if x)
 
@@ -1205,7 +1224,12 @@ def draw(m, geo):
     return d.render()
 
 
-def to_png(svg_path, png_path, scale=2):
+MAX_PNG_SIDE = 4000   # keeps the image previewable and shareable in chat apps
+
+
+def to_png(svg_path, png_path, scale=2, size=None):
+    if size:
+        scale = min(scale, MAX_PNG_SIDE / max(size))
     if shutil.which("rsvg-convert"):
         subprocess.run(["rsvg-convert", "-z", str(scale), "-o", png_path, svg_path], check=True)
         return True
@@ -1264,7 +1288,7 @@ def main():
     print(f"  {svg_path}")
     if not args.no_png:
         png_path = os.path.join(args.out, base + ".png")
-        if to_png(svg_path, png_path):
+        if to_png(svg_path, png_path, size=(geo["w"], geo["h"])):
             print(f"  {png_path}")
         else:
             print("  (PNG skipped: no SVG converter found; the SVG opens in any browser)")

@@ -125,4 +125,4 @@ The comparison lists metrics side by side, removed, new and changed steps, and a
 - `references/notation-guide.md`: which BPMN element to use when, with everyday examples.
 - `references/style-rules.md`: review checklist for any BPMN diagram.
 - `references/improvement-patterns.md`: patterns to turn an AS-IS into a TO-BE.
-- `assets/examples/`: AS-IS and TO-BE example models (account opening with identity checks).
+- `assets/examples/`: AS-IS and TO-BE example models (account opening with identity checks) and a larger example in Portuguese (IT equipment purchase: 5 lanes, 2 external pools, parallel paths, event-based gateway, error and timer boundaries, sub-process, data store).

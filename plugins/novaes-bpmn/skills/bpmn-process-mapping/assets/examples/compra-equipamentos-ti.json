@@ -1,0 +1,497 @@
+{
+ "process": {
+  "id": "Compras",
+  "name": "Compra de equipamentos de TI"
+ },
+ "pool": "Empresa Exemplo",
+ "sheet": {
+  "purpose": "Comprar equipamentos de TI dentro da política, no prazo e com o menor custo total",
+  "owner": "Gerente de Compras",
+  "kpis": [
+   "Lead time do pedido à entrega",
+   "% de pedidos devolvidos para correção",
+   "Economia sobre o preço de referência"
+  ]
+ },
+ "lanes": [
+  {
+   "id": "sol",
+   "name": "Solicitante"
+  },
+  {
+   "id": "gest",
+   "name": "Gestor"
+  },
+  {
+   "id": "comp",
+   "name": "Compras"
+  },
+  {
+   "id": "ti",
+   "name": "Infraestrutura de TI"
+  },
+  {
+   "id": "fin",
+   "name": "Financeiro"
+  }
+ ],
+ "external": [
+  {
+   "id": "forn",
+   "name": "Fornecedores",
+   "position": "bottom"
+  },
+  {
+   "id": "col",
+   "name": "Colaborador novo",
+   "position": "top"
+  }
+ ],
+ "nodes": [
+  {
+   "id": "s",
+   "type": "startEvent",
+   "name": "Necessidade de equipamento",
+   "lane": "sol"
+  },
+  {
+   "id": "req",
+   "type": "userTask",
+   "name": "Abrir requisição de compra",
+   "lane": "sol",
+   "metrics": {
+    "work_hours": 0.3,
+    "wait_hours": 0,
+    "share": 100
+   }
+  },
+  {
+   "id": "mFix",
+   "type": "exclusiveGateway",
+   "lane": "comp"
+  },
+  {
+   "id": "val",
+   "type": "businessRuleTask",
+   "name": "Validar requisição na política",
+   "lane": "comp",
+   "metrics": {
+    "work_hours": 0.01,
+    "wait_hours": 2,
+    "share": 100
+   }
+  },
+  {
+   "id": "gOk",
+   "type": "exclusiveGateway",
+   "name": "Requisição completa?",
+   "lane": "comp"
+  },
+  {
+   "id": "fix",
+   "type": "userTask",
+   "name": "Corrigir requisição",
+   "lane": "sol",
+   "metrics": {
+    "work_hours": 0.5,
+    "wait_hours": 24,
+    "share": 25
+   }
+  },
+  {
+   "id": "gVal",
+   "type": "exclusiveGateway",
+   "name": "Valor acima de R$ 20 mil?",
+   "lane": "comp"
+  },
+  {
+   "id": "apr",
+   "type": "userTask",
+   "name": "Aprovar orçamento",
+   "lane": "gest",
+   "metrics": {
+    "work_hours": 0.2,
+    "wait_hours": 30,
+    "share": 35
+   }
+  },
+  {
+   "id": "tApr",
+   "type": "boundaryEvent",
+   "marker": "timer",
+   "interrupting": false,
+   "attachedTo": "apr",
+   "name": "48 h",
+   "lane": "gest",
+   "timer": "PT48H"
+  },
+  {
+   "id": "lemb",
+   "type": "sendTask",
+   "name": "Lembrar o gestor",
+   "lane": "comp"
+  },
+  {
+   "id": "lembE",
+   "type": "endEvent",
+   "name": "Lembrete enviado",
+   "lane": "comp"
+  },
+  {
+   "id": "gAp",
+   "type": "exclusiveGateway",
+   "name": "Orçamento aprovado?",
+   "lane": "gest"
+  },
+  {
+   "id": "neg",
+   "type": "sendTask",
+   "name": "Comunicar recusa ao solicitante",
+   "lane": "comp"
+  },
+  {
+   "id": "negE",
+   "type": "endEvent",
+   "name": "Requisição recusada",
+   "lane": "comp"
+  },
+  {
+   "id": "m1",
+   "type": "exclusiveGateway",
+   "lane": "comp"
+  },
+  {
+   "id": "cot",
+   "type": "subProcess",
+   "name": "Cotar com fornecedores",
+   "lane": "comp",
+   "metrics": {
+    "work_hours": 3,
+    "wait_hours": 72,
+    "share": 100
+   }
+  },
+  {
+   "id": "esc",
+   "type": "userTask",
+   "name": "Escolher proposta",
+   "lane": "comp",
+   "metrics": {
+    "work_hours": 1,
+    "wait_hours": 0,
+    "share": 100
+   }
+  },
+  {
+   "id": "pSplit",
+   "type": "parallelGateway",
+   "lane": "comp"
+  },
+  {
+   "id": "po",
+   "type": "sendTask",
+   "name": "Emitir pedido de compra",
+   "lane": "comp",
+   "metrics": {
+    "work_hours": 0.3,
+    "wait_hours": 0,
+    "share": 100
+   }
+  },
+  {
+   "id": "res",
+   "type": "userTask",
+   "name": "Reservar verba",
+   "lane": "fin",
+   "metrics": {
+    "work_hours": 0.2,
+    "wait_hours": 4,
+    "share": 100
+   }
+  },
+  {
+   "id": "pJoin",
+   "type": "parallelGateway",
+   "lane": "comp"
+  },
+  {
+   "id": "mWait",
+   "type": "exclusiveGateway",
+   "lane": "comp"
+  },
+  {
+   "id": "evg",
+   "type": "eventBasedGateway",
+   "name": "O que acontece primeiro?",
+   "lane": "comp"
+  },
+  {
+   "id": "rec",
+   "type": "intermediateCatchEvent",
+   "marker": "message",
+   "name": "Equipamento entregue",
+   "lane": "comp"
+  },
+  {
+   "id": "atraso",
+   "type": "intermediateCatchEvent",
+   "marker": "timer",
+   "name": "15 dias sem entrega",
+   "lane": "comp",
+   "timer": "P15D"
+  },
+  {
+   "id": "cobrar",
+   "type": "sendTask",
+   "name": "Cobrar fornecedor",
+   "lane": "comp"
+  },
+  {
+   "id": "conf",
+   "type": "userTask",
+   "name": "Conferir e configurar equipamento",
+   "lane": "ti",
+   "metrics": {
+    "work_hours": 2,
+    "wait_hours": 24,
+    "share": 100
+   }
+  },
+  {
+   "id": "dano",
+   "type": "boundaryEvent",
+   "marker": "error",
+   "attachedTo": "conf",
+   "name": "Equipamento com defeito",
+   "lane": "ti"
+  },
+  {
+   "id": "dev",
+   "type": "sendTask",
+   "name": "Devolver ao fornecedor",
+   "lane": "ti"
+  },
+  {
+   "id": "devE",
+   "type": "endEvent",
+   "marker": "message",
+   "name": "Troca solicitada",
+   "lane": "ti"
+  },
+  {
+   "id": "ent",
+   "type": "manualTask",
+   "name": "Entregar ao colaborador",
+   "lane": "ti",
+   "metrics": {
+    "work_hours": 0.5,
+    "wait_hours": 8,
+    "share": 100
+   }
+  },
+  {
+   "id": "pag",
+   "type": "serviceTask",
+   "name": "Pagar fornecedor",
+   "lane": "fin",
+   "metrics": {
+    "work_hours": 0.05,
+    "wait_hours": 48,
+    "share": 100
+   }
+  },
+  {
+   "id": "fim",
+   "type": "endEvent",
+   "name": "Equipamento entregue e pago",
+   "lane": "fin"
+  },
+  {
+   "id": "erp",
+   "type": "dataStore",
+   "name": "ERP",
+   "lane": "fin"
+  }
+ ],
+ "flows": [
+  {
+   "from": "s",
+   "to": "req"
+  },
+  {
+   "from": "req",
+   "to": "mFix"
+  },
+  {
+   "from": "val",
+   "to": "gOk"
+  },
+  {
+   "from": "gOk",
+   "to": "gVal",
+   "name": "Sim"
+  },
+  {
+   "from": "gOk",
+   "to": "fix",
+   "name": "Não"
+  },
+  {
+   "from": "fix",
+   "to": "mFix"
+  },
+  {
+   "from": "gVal",
+   "to": "m1",
+   "name": "Não"
+  },
+  {
+   "from": "gVal",
+   "to": "apr",
+   "name": "Sim"
+  },
+  {
+   "from": "apr",
+   "to": "gAp"
+  },
+  {
+   "from": "gAp",
+   "to": "m1",
+   "name": "Sim"
+  },
+  {
+   "from": "gAp",
+   "to": "neg",
+   "name": "Não"
+  },
+  {
+   "from": "neg",
+   "to": "negE"
+  },
+  {
+   "from": "tApr",
+   "to": "lemb"
+  },
+  {
+   "from": "lemb",
+   "to": "lembE"
+  },
+  {
+   "from": "m1",
+   "to": "cot"
+  },
+  {
+   "from": "cot",
+   "to": "esc"
+  },
+  {
+   "from": "esc",
+   "to": "pSplit"
+  },
+  {
+   "from": "pSplit",
+   "to": "po"
+  },
+  {
+   "from": "pSplit",
+   "to": "res"
+  },
+  {
+   "from": "po",
+   "to": "pJoin"
+  },
+  {
+   "from": "res",
+   "to": "pJoin"
+  },
+  {
+   "from": "pJoin",
+   "to": "mWait"
+  },
+  {
+   "from": "evg",
+   "to": "rec"
+  },
+  {
+   "from": "evg",
+   "to": "atraso"
+  },
+  {
+   "from": "atraso",
+   "to": "cobrar"
+  },
+  {
+   "from": "cobrar",
+   "to": "mWait"
+  },
+  {
+   "from": "rec",
+   "to": "conf"
+  },
+  {
+   "from": "conf",
+   "to": "ent"
+  },
+  {
+   "from": "dano",
+   "to": "dev"
+  },
+  {
+   "from": "dev",
+   "to": "devE"
+  },
+  {
+   "from": "ent",
+   "to": "pag"
+  },
+  {
+   "from": "pag",
+   "to": "fim"
+  },
+  {
+   "from": "mFix",
+   "to": "val"
+  },
+  {
+   "from": "mWait",
+   "to": "evg"
+  }
+ ],
+ "messages": [
+  {
+   "from": "cot",
+   "to": "forn",
+   "name": "Pedido de cotação"
+  },
+  {
+   "from": "po",
+   "to": "forn",
+   "name": "Pedido de compra"
+  },
+  {
+   "from": "forn",
+   "to": "rec",
+   "name": "Entrega"
+  },
+  {
+   "from": "dev",
+   "to": "forn",
+   "name": "Devolução"
+  },
+  {
+   "from": "ent",
+   "to": "col",
+   "name": "Equipamento"
+  }
+ ],
+ "associations": [
+  {
+   "from": "pag",
+   "to": "erp"
+  },
+  {
+   "from": "res",
+   "to": "erp"
+  }
+ ]
+}
