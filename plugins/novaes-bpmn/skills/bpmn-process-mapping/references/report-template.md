@@ -22,10 +22,12 @@ Count from the model, element by element:
 
 ## Template
 
+In the image line, put the diagram's real file name in place of `diagram.svg`, with no spaces in it.
+
 ```markdown
 # Process document: <process name>
 
-![<process name>](<diagram file>.svg)
+![Process diagram](diagram.svg)
 
 ## Process sheet
 

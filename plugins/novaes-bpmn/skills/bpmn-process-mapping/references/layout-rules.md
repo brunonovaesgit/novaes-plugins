@@ -1,6 +1,6 @@
 # Layout rules: where every shape and line goes
 
-Follow these rules exactly. They produce a clean diagram that opens correctly in bpmn.io, Camunda and other BPMN 2.0 tools, and the same coordinates are used for the SVG drawing, so both match.
+Follow these rules exactly. They produce a clean diagram that opens correctly in Camunda Modeler, bpmn-js and other BPMN 2.0 tools, and the same coordinates are used for the SVG drawing, so both match.
 
 All numbers are pixels. x grows to the right, y grows downwards.
 
@@ -66,7 +66,7 @@ The waypoints go from the source to the target (pool → element or element → 
 
 ## Labels
 
-Do not write label positions for events, gateways or flows: bpmn.io and Camunda place them automatically. In the SVG, follow `svg-drawing.md`.
+Do not write label positions for events, gateways or flows: BPMN modelers place them automatically. In the SVG, follow `svg-drawing.md`.
 
 ## Worked example
 

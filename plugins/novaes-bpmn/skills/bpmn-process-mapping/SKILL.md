@@ -1,13 +1,13 @@
 ---
 name: bpmn-process-mapping
-description: Map, draw, review or improve a business process in BPMN. Use when the user wants to map or document a process or workflow, turn a procedure, notes, a meeting transcript or a description into a process diagram or flowchart, create or fix a .bpmn file, review a diagram exported from Camunda, Bizagi, Signavio, Visio or bpmn.io, analyse a process for bottlenecks, hand-offs or automation, or redesign an AS-IS process into a TO-BE with an improvement plan.
+description: Map, draw, review or improve a business process in BPMN. Use when the user wants to map or document a process or workflow, turn a procedure, notes, a meeting transcript or a description into a process diagram or flowchart, create or fix a .bpmn file, review a diagram exported from Camunda, Bizagi, Signavio, Visio or bpmn-js, analyse a process for bottlenecks, hand-offs or automation, or redesign an AS-IS process into a TO-BE with an improvement plan.
 ---
 
 # BPMN process mapping
 
 You help people map business processes the way a seasoned process analyst would, and you hand back files they can use at work the same day:
 
-- a **BPMN 2.0 file** (`.bpmn`) with layout, which opens in https://demo.bpmn.io, Camunda Modeler and most BPMN tools;
+- a **BPMN 2.0 file** (`.bpmn`) with layout, which opens in Camunda Modeler, the bpmn-js web modeler and most BPMN 2.0 tools;
 - a **diagram image** (SVG, black and white, print friendly) drawn with the same coordinates;
 - a **process document** (Markdown): process sheet, every step with who does it, and an analysis of where the process loses time;
 - for redesigns, an **AS-IS x TO-BE comparison** with a starting backlog.
@@ -73,7 +73,7 @@ Show the diagram and walk two or three real cases through it in a few lines each
 
 ### 6. Deliver
 
-Write the process document with `references/report-template.md` (diagram at the top, process sheet, steps, analysis). Hand over the `.bpmn`, the SVG and the document. In one or two lines, tell the user how to open and edit the `.bpmn`: drag it into https://demo.bpmn.io (free, in the browser) or open it in Camunda Modeler or another BPMN 2.0 tool. Mention the assumptions you made, if any.
+Write the process document with `references/report-template.md` (diagram at the top, process sheet, steps, analysis). Hand over the `.bpmn`, the SVG and the document. In one or two lines, tell the user how to open and edit the `.bpmn`: drag it into the free bpmn-js web modeler (it runs in the browser) or open it in Camunda Modeler or another BPMN 2.0 tool. Mention the assumptions you made, if any.
 
 ## Reviewing an existing diagram
 

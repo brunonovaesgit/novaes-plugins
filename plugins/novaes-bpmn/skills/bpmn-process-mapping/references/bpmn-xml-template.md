@@ -18,13 +18,27 @@ A `.bpmn` file is XML with two parts: the **model** (what happens: participants,
 - Message flows connect two different pools (an external pool and an element of the main pool), never two elements of the same pool.
 - Boundary events are siblings of the task in the process, with `attachedToRef="taskId"`; add `cancelActivity="false"` when the task continues (dashed border).
 
+## Namespaces
+
+The example below writes the namespace values as `NS_...` names so this guide stays free of web addresses. In the file you write, replace each one with the standard value that every BPMN 2.0 file uses, defined by the OMG BPMN 2.0.2 specification. You know these values; write them exactly, starting with the `http` scheme:
+
+| Name in the example | Prefix | Standard value ends with |
+|---|---|---|
+| `NS_MODEL` | `bpmn` | `/spec/BPMN/20100524/MODEL` |
+| `NS_BPMNDI` | `bpmndi` | `/spec/BPMN/20100524/DI` |
+| `NS_DC` | `dc` | `/spec/DD/20100524/DC` |
+| `NS_DI` | `di` | `/spec/DD/20100524/DI` |
+| (only with `xsi:type`) | `xsi` | the W3C XML Schema instance namespace, `/2001/XMLSchema-instance` |
+
+`NS_TARGET` (the `targetNamespace`) can be any URI; use `urn:process:bpmn`. Never leave an `NS_` name in the file: it would not open in any tool.
+
 ## Complete example (vacation approval)
 
 Produced with `layout-rules.md`: start event and task in column 0 and 1 (Employee lane), review and decision in columns 2 and 3 (Manager), registration in column 4 and its end in column 5 (HR), rejection end in column 4 of the Manager lane.
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
-<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:bpmndi="http://www.omg.org/spec/BPMN/20100524/DI" xmlns:dc="http://www.omg.org/spec/DD/20100524/DC" xmlns:di="http://www.omg.org/spec/DD/20100524/DI" id="Definitions_1" targetNamespace="http://bpmn.io/schema/bpmn">
+<bpmn:definitions xmlns:bpmn="NS_MODEL" xmlns:bpmndi="NS_BPMNDI" xmlns:dc="NS_DC" xmlns:di="NS_DI" id="Definitions_1" targetNamespace="NS_TARGET">
   <bpmn:collaboration id="Collaboration_1">
     <bpmn:participant id="Participant_1" name="Empresa" processRef="Process_1" />
   </bpmn:collaboration>
@@ -120,7 +134,7 @@ Event markers go inside the event:
 </bpmn:intermediateCatchEvent>
 ```
 
-When you use `xsi:type`, add `xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"` to `bpmn:definitions`. Other markers: `errorEventDefinition`, `signalEventDefinition`, `escalationEventDefinition`, `conditionalEventDefinition` (with an empty `<bpmn:condition xsi:type="bpmn:tFormalExpression" />` inside), `terminateEventDefinition` (end events only).
+When you use `xsi:type`, add `xmlns:xsi` with the standard XML Schema instance namespace (see "Namespaces") to `bpmn:definitions`. Other markers: `errorEventDefinition`, `signalEventDefinition`, `escalationEventDefinition`, `conditionalEventDefinition` (with an empty `<bpmn:condition xsi:type="bpmn:tFormalExpression" />` inside), `terminateEventDefinition` (end events only).
 
 Non-interrupting boundary timer on a task:
 

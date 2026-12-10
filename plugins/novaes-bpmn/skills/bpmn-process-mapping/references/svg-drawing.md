@@ -6,10 +6,12 @@ Style: black and white, clean, print friendly. Colour `#111`, white fills, font 
 
 ## Canvas
 
+Replace `NS_SVG` with the standard W3C SVG namespace (the value ending with `/2000/svg`); without it the image does not display.
+
 Width = pool x + pool width + 40. Height = bottom of the lowest pool + 40.
 
 ```svg
-<svg xmlns="http://www.w3.org/2000/svg" width="W" height="H" viewBox="0 0 W H">
+<svg xmlns="NS_SVG" width="W" height="H" viewBox="0 0 W H">
   <defs>
     <marker id="arr" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#111"/></marker>
     <marker id="arrO" viewBox="0 0 10 10" refX="10" refY="5" markerWidth="9" markerHeight="9" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#fff" stroke="#111" stroke-width="1.2"/></marker>
