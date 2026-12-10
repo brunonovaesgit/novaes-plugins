@@ -39,19 +39,19 @@ Ports of a shape with bounds (x, y, w, h): right = (x + w, y + h/2), left = (x, 
 
 ## Step 4: sequence flow waypoints
 
-Check the rules in this order and use the first that applies. (s = source, t = target, sx/sy and tx/ty = their centres.)
+Check the rules in this order and use the first that applies. (s = source, t = target, sx/sy and tx/ty = their centres; "bottom of s" is the middle of the bottom edge of s, and the same for top, left and right.)
 
-- **R6, from a boundary event**: s.bottom → (sx, ty) → t.left.
+- **R6, from a boundary event**: bottom of s → (sx, ty) → left of t.
 - **R5, back edge** (t's column ≤ s's column):
-  - same lane: s.bottom → (sx, Y) → (tx, Y) → t.bottom, with Y = lane bottom − 15;
-  - s's lane above t's lane: s.top → (sx, Y) → (tx, Y) → t.top, with Y = top of s's lane + 15;
-  - s's lane below t's lane: s.bottom → (sx, Y) → (tx, Y) → t.bottom, with Y = bottom of s's lane − 15.
+  - same lane: bottom of s → (sx, Y) → (tx, Y) → bottom of t, with Y = lane bottom − 15;
+  - s's lane above t's lane: top of s → (sx, Y) → (tx, Y) → top of t, with Y = top of s's lane + 15;
+  - s's lane below t's lane: bottom of s → (sx, Y) → (tx, Y) → bottom of t, with Y = bottom of s's lane − 15.
 - **R3, into a merge gateway** (t is a gateway with 2+ incoming flows) at a different height:
-  - if s is a gateway: leave by s.top (t above) or s.bottom (t below) → (sx, Ym) → (tx, Ym) → t.bottom (t above) or t.top (t below), with Ym = ty + 55 if t is above, ty − 55 if below;
-  - otherwise: s.right → (tx, sy) → t.top (t below) or t.bottom (t above).
-- **R1, same height**: s.right → t.left.
-- **R2, from a gateway to another height**: s.bottom (t below) or s.top (t above) → (sx, ty) → t.left. Use each side of a gateway only once; if that side is taken, use R4.
-- **R4, everything else**: s.right → (X, sy) → (X, ty) → t.left, with X = t.x − 30.
+  - if s is a gateway: leave by top of s (t above) or bottom of s (t below) → (sx, Ym) → (tx, Ym) → bottom of t (t above) or top of t (t below), with Ym = ty + 55 if t is above, ty − 55 if below;
+  - otherwise: right of s → (tx, sy) → top of t (t below) or bottom of t (t above).
+- **R1, same height**: right of s → left of t.
+- **R2, from a gateway to another height**: bottom of s (t below) or top of s (t above) → (sx, ty) → left of t. Use each side of a gateway only once; if that side is taken, use R4.
+- **R4, everything else**: right of s → (X, sy) → (X, ty) → left of t, with X = left edge x of t − 30.
 
 Finally, look at every line: if a segment passes through a shape that is not its source or target, move the element that causes it one row down or one column right, recompute and check again.
 
